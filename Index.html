@@ -1,0 +1,288 @@
+<!-- ==============================================================
+PEMUTAR MUSIK IBI MUSIC
+✅ Bisa Online dari GitHub
+✅ Bisa Offline dari HP (tombol di halaman web)
+✅ SUDAH DIPERBAIKI: Lagu otomatis lanjut ke berikutnya!
+============================================================== -->
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pemutar Musik IBI Music</title>
+
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(255,0,150,0.08), transparent 50%),
+        radial-gradient(circle at 90% 20%, rgba(0,255,255,0.08), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(255,255,0,0.08), transparent 50%),
+        linear-gradient(135deg, #f8f9ff 0%, #eaf0ff 100%);
+    background-size:300% 300%;
+    animation:backgroundLembut 8s ease infinite alternate;
+    padding:20px;
+}
+@keyframes backgroundLembut{
+    0%{background-position:0% 0%;}
+    50%{background-position:50% 50%;}
+    100%{background-position:100% 100%;}
+}
+
+.player{width:340px;background:rgba(255,255,255,0.88);border-radius:24px;padding:24px;color:#222;box-shadow:0 6px 20px rgba(0,0,0,0.25);}
+
+.cover-box{width:100%;border:3px solid #333;border-radius:24px;padding:16px;background:#fff;margin-bottom:20px;}
+.cover{width:100%;height:220px;display:flex;justify-content:center;align-items:center;}
+.cd{width:180px;height:180px;border-radius:50%;background:conic-gradient(red,orange,yellow,green,blue,indigo,violet,red);display:flex;justify-content:center;align-items:center;}
+.cd-tengah{width:54px;height:54px;border-radius:50%;background:#fff;}
+.putar{animation:berputar 3s linear infinite;}
+@keyframes berputar{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.info{text-align:center;padding-top:12px;}
+.judul{font-size:18px;font-weight:bold;color:#222;margin-right:10px;}
+.artis{font-size:24px;font-weight:bold;color:#222;animation:cahaya 1s ease infinite alternate;}
+@keyframes cahaya{0%{text-shadow:0 0 10px #ff0000,0 0 20px #ff7f00,0 0 30px #ffff00;}50%{text-shadow:0 0 15px #00ff00,0 0 25px #0000ff,0 0 40px #4b0082;}100%{text-shadow:0 0 20px #9400d3,0 0 35px #ff0000,0 0 50px #ff7f00;}}
+
+.led-bar{
+    width:100%;
+    height:35px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:16px;
+}
+.led{
+    width:7px;
+    background:#222;
+    border-radius:2px;
+    animation:ledMati 0.35s ease infinite alternate;
+}
+
+.musikAktif .led:nth-child(1){animation:led1 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(2){animation:led2 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(3){animation:led3 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(4){animation:led4 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(5){animation:led5 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(6){animation:led6 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(7){animation:led7 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(8){animation:led8 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(9){animation:led9 0.35s ease infinite alternate;}
+.musikAktif .led:nth-child(10){animation:led10 0.35s ease infinite alternate;}
+
+@keyframes led1{from{height:6px;background:#ff0000;}to{height:30px;background:#ff0000;}}
+@keyframes led2{from{height:10px;background:#ff3300;}to{height:34px;background:#ff3300;}}
+@keyframes led3{from{height:14px;background:#ff7f00;}to{height:26px;background:#ff7f00;}}
+@keyframes led4{from{height:18px;background:#ffaa00;}to{height:32px;background:#ffaa00;}}
+@keyframes led5{from{height:6px;background:#ffff00;}to{height:34px;background:#ffff00;}}
+@keyframes led6{from{height:26px;background:#aaff00;}to{height:34px;background:#aaff00;}}
+@keyframes led7{from{height:30px;background:#00ff00;}to{height:24px;background:#00ff00;}}
+@keyframes led8{from{height:24px;background:#00aaff;}to{height:30px;background:#00aaff;}}
+@keyframes led9{from{height:20px;background:#0000ff;}to{height:28px;background:#0000ff;}}
+@keyframes led10{from{height:28px;background:#4b0082;}to{height:16px;background:#4b0082;}}
+
+@keyframes ledMati{height:6px;background:#333;}
+
+.progress{width:100%;height:6px;background:#ddd;border-radius:3px;margin-bottom:16px;cursor:pointer;}
+.bar{width:0%;height:100%;background:#1db954;border-radius:3px;}
+.waktu{display:flex;justify-content:space-between;font-size:12px;color:#666;margin-bottom:16px;}
+
+.tombol{display:flex;justify-content:space-around;align-items:center;margin-bottom:20px;}
+.btn{font-size:28px;background:none;border:none;color:#333;cursor:pointer;}
+.btn.play{font-size:44px;color:#1db954;}
+
+.daftar-lagu{max-height:120px;overflow-y:auto;border:3px solid #444;border-radius:10px;padding:12px;margin-bottom:10px;background:#ffffff;}
+.lagu-item{padding:6px 4px;cursor:pointer;margin-left:10px;}
+.lagu-item:hover{background:#ddd;}
+.lagu-item.aktif{background:#81d4fa;font-weight:bold;}
+
+.pilih-file{
+    width:100%;
+    padding:12px;
+    background:linear-gradient(135deg, #4CAF50, #2E7D32);
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    text-align:center;
+    margin-top:10px;
+}
+.pilih-file:hover{opacity:0.9;}
+#fileMusik{display:none;}
+
+</style>
+</head>
+<body>
+<div class="player">
+  
+  <div class="cover-box">
+    <div class="cover">
+      <div class="cd" id="cd"><div class="cd-tengah"></div></div>
+    </div>
+    <div class="info"><span class="judul">Lagu Favorit</span><span class="artis">IBI Music</span></div>
+  </div>
+  
+  <div class="led-bar" id="ledBar">
+    <div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div>
+  </div>
+  
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="waktu"><span id="sekarang">0:00</span><span id="total">0:00</span></div>
+  
+  <div class="tombol">
+    <button class="btn" onclick="mundur()">⏮</button>
+    <button class="btn play" id="tombolMain" onclick="mainkan()">▶</button>
+    <button class="btn" onclick="maju()">⏭</button>
+  </div>
+  
+  <div class="daftar-lagu"><b>Daftar Lagu:</b><ol id="listLagu"></ol></div>
+  
+  <!-- ✅ TOMBOL PILIH LAGU DARI HP -->
+  <input type="file" id="fileMusik" accept="audio/*" multiple>
+  <button class="pilih-file" onclick="document.getElementById('fileMusik').click()">📁 PILIH LAGU DARI HP</button>
+  
+  <audio id="audio">
+</div>
+<script>
+const audio = document.getElementById('audio');
+const tombolMain = document.getElementById('tombolMain');
+const bar = document.getElementById('bar');
+const sekarang = document.getElementById('sekarang');
+const total = document.getElementById('total');
+const listLagu = document.getElementById('listLagu');
+const cd = document.getElementById('cd');
+const ledBar = document.getElementById('ledBar');
+const fileMusik = document.getElementById('fileMusik');
+
+let playlist = [];
+let nomorSekarang = 0;
+
+const linkDaftarLagu = "https://raw.githubusercontent.com/muhibiym-hub/json/refs/heads/main/mp3.json";
+
+async function muatDaftarLagu() {
+  try {
+    const respon = await fetch(linkDaftarLagu);
+    const daftarLagu = await respon.json();
+    
+    for(let i = 0; i < daftarLagu.length; i++) {
+      playlist.push(daftarLagu[i]);
+      const li = document.createElement('li');
+      li.className = 'lagu-item';
+      li.textContent = daftarLagu[i].nama;
+      const indeks = playlist.length - 1;
+      li.onclick = function(){putarNomor(indeks);};
+      listLagu.appendChild(li);
+    }
+  } catch(err) {
+    console.log("Gagal memuat daftar lagu:", err);
+  }
+}
+
+// ✅ FUNGSI TAMBAH LAGU DARI HP
+fileMusik.addEventListener('change', function() {
+    const daftarFile = fileMusik.files;
+    
+    for(let i = 0; i < daftarFile.length; i++) {
+        const file = daftarFile[i];
+        const alamat = URL.createObjectURL(file);
+        playlist.push({nama: file.name, src: alamat});
+        
+        const li = document.createElement('li');
+        li.className = 'lagu-item';
+        li.textContent = file.name;
+        const indeks = playlist.length - 1;
+        li.onclick = function(){putarNomor(indeks);};
+        listLagu.appendChild(li);
+    }
+    
+    // Kosongkan input supaya file yang sama bisa dipilih lagi
+    fileMusik.value = '';
+});
+
+function hapusTandaAktif(){
+  const semuaLagu = document.querySelectorAll('.lagu-item');
+  for(let i=0;i<semuaLagu.length;i++){semuaLagu[i].classList.remove('aktif');}
+}
+
+function putarNomor(nomor){
+  hapusTandaAktif();
+  nomorSekarang = nomor;
+  const semuaLagu = document.querySelectorAll('.lagu-item');
+  semuaLagu[nomor].classList.add('aktif');
+  
+  audio.src = playlist[nomor].src;
+  audio.load();
+  
+  tombolMain.textContent = '▶';
+  cd.classList.remove('putar');
+  ledBar.classList.remove('musikAktif');
+}
+
+function mainkan() {
+  if(audio.paused) {
+    audio.play().then(function() {
+      tombolMain.textContent = '⏸';
+      cd.classList.add('putar');
+      ledBar.classList.add('musikAktif');
+    }).catch(function(error) {
+      tombolMain.textContent = '▶';
+      cd.classList.remove('putar');
+      ledBar.classList.remove('musikAktif');
+      console.log("Gagal memutar:", error);
+    });
+  }
+  else {
+    audio.pause();
+    tombolMain.textContent = '▶';
+    cd.classList.remove('putar');
+    ledBar.classList.remove('musikAktif');
+  }
+}
+
+function mundur() {audio.currentTime -= 5;}
+function maju() {audio.currentTime += 5;}
+
+// ✅ INI YANG SUDAH DIPERBAIKI! SEKARANG LAGU OTOMATIS LANJUT, BAHKAN KALAU SUDAH LAGU TERAKHIR AKAN KEMBALI KE LAGU PERTAMA!
+audio.onended = function(){
+  cd.classList.remove('putar');
+  ledBar.classList.remove('musikAktif');
+  tombolMain.textContent = '▶';
+  
+  nomorSekarang++;
+  if(nomorSekarang >= playlist.length){
+      nomorSekarang = 0;
+  }
+  putarNomor(nomorSekarang);
+  setTimeout(function(){
+      mainkan();
+  },300);
+};
+
+audio.ontimeupdate = function() {
+  if(audio.duration){
+    let persen = (audio.currentTime / audio.duration) * 100;
+    bar.style.width = persen + '%';
+    sekarang.textContent = ubahWaktu(audio.currentTime);
+  }
+};
+
+audio.onloadedmetadata = function() {
+  total.textContent = ubahWaktu(audio.duration);
+};
+
+function ubahWaktu(detik) {
+  let menit = Math.floor(detik / 60);
+  let dtk = Math.floor(detik % 60);
+  return menit + ':' + (dtk < 10 ? '0' + dtk : dtk);
+}
+
+muatDaftarLagu();
+</script>
+</body>
+</html>
